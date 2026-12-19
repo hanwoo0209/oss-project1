@@ -110,9 +110,10 @@ class Game:
         now = pygame.time.get_ticks()
         if keys[pygame.K_SPACE] and now - self.last_shot >= SHOOT_DELAY_MS:
             bullet = self.player.shoot()
-            self.bullets.add(bullet)
-            self.all_sprites.add(bullet)
-            self.last_shot = now
+            if bullet is not None:  # shoot() 가 총알을 만들지 못한 경우 대비
+                self.bullets.add(bullet)
+                self.all_sprites.add(bullet)
+                self.last_shot = now
         self.bullets.update()
         self.enemies.update()
 
