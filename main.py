@@ -91,7 +91,7 @@ class Game:
                 elif event.key == pygame.K_r and self.game_over:
                     self.reset()
                 # P 키로 일시정지 / 해제 (게임 오버 중에는 동작하지 않음)
-                elif event.key == pygame.K_p and not self.game_over:
+                elif event.key == pygame.K_p and not self.on_title and not self.game_over:
                     self.paused = not self.paused
 
     def handle_title_event(self, event):
