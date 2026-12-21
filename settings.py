@@ -33,6 +33,7 @@ PLAYER_SPEED = 6
 
 # 총알
 BULLET_SPEED = 10
+SHOOT_DELAY_MS = 200  # 스페이스를 누르고 있을 때 총알 사이 간격 (밀리초)
 
 # 적
 ENEMY_SPEED_MIN = 2

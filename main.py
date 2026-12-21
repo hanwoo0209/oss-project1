@@ -5,7 +5,7 @@ import pygame
 
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
-    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY, SHOOT_DELAY_MS,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -65,7 +65,10 @@ class Game:
         self.score = 0
         self.lives = START_LIVES
         self.game_over = False
+
+        self.last_shot = 0  # 마지막으로 총알을 쏜 시각 (밀리초)
         self.paused = False  # True 면 일시정지 상태
+
 
     # ---------------- 입력 ----------------
     def handle_events(self):
@@ -81,12 +84,6 @@ class Game:
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
-                # TODO(F2): 스페이스 키를 누르면 self.player.shoot() 으로 총알을 만들어
-                elif event.key == pygame.K_SPACE and not self.game_over and not self.paused:
-                    # self.bullets 와 self.all_sprites 두 그룹에 넣을 것. (게임 오버 중에는 쏘지 않게)
-                    bullet = self.player.shoot()
-                    self.bullets.add(bullet)
-                    self.all_sprites.add(bullet)
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
                 elif event.key == pygame.K_r and self.game_over:
                     self.reset()
@@ -114,7 +111,17 @@ class Game:
         if self.on_title:
             return  # 시작 화면에서는 배경만 흐름.
 
-        self.player.update(pygame.key.get_pressed())
+        keys = pygame.key.get_pressed()
+        self.player.update(keys)
+
+        # 스페이스를 누르고 있으면 SHOOT_DELAY_MS 간격으로 계속 발사
+        now = pygame.time.get_ticks()
+        if keys[pygame.K_SPACE] and now - self.last_shot >= SHOOT_DELAY_MS:
+            bullet = self.player.shoot()
+            if bullet is not None:  # shoot() 가 총알을 만들지 못한 경우 대비
+                self.bullets.add(bullet)
+                self.all_sprites.add(bullet)
+                self.last_shot = now
         self.bullets.update()
         self.enemies.update()
 
